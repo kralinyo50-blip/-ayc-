@@ -1,0 +1,7 @@
+tools/ziglang/
+*.o
+build/
+*.log
+test_saves/
+dist/
+/*.zip
