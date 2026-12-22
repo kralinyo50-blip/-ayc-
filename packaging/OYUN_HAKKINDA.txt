@@ -1,0 +1,29 @@
+ÇAY OCAĞI — İşletme Simülasyonu (Windows)
+=========================================
+
+NASIL ÇALIŞTIRILIR
+  CayOcagi.exe dosyasına çift tıklayın (Windows 10/11, 64-bit).
+  assets/ klasörünün exe ile aynı klasörde olması gerekir (varsayılan düzen korunmuştur).
+
+KONTROLLER
+  Sol tık      Nesne / masa / müşteri seç, istasyon aç
+  Sağ tık      Açık paneli kapat
+  Tekerlek     Yakınlaştır / uzaklaştır
+  Sürük        Boş zeminde kamerayı kaydır
+  E            En yakın istasyonla etkileşim
+  TAB          İşletme paneli
+  ESC          Duraklat menüsü
+  Boşluk       Duraklat / devam
+  1 2 3 4      Hız: duraklat / 1× / 2× / 4×
+  S            Kaydet
+  F1           Yardım paneli
+  (Her şey ayrıca fareyle de oynanabilir)
+
+KAYITLAR
+  Kayıtlar %APPDATA%\CayOcagi klasöründe otomatik saklanır.
+
+SES
+  Ayarlar'dan müzik ve efekt sesi ayrı ayrı ayarlanabilir.
+
+NOT
+  Oyun tamamen çevrimdışıdır; yerel lig ve kayıtlar yalnızca bu bilgisayarda tutulur.

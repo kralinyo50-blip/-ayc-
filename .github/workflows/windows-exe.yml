@@ -1,0 +1,108 @@
+name: Windows EXE
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-linux:
+    name: Linux test (smoke + bot)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derle (Linux test binari)
+        run: ./build.sh
+
+      - name: Smoke test
+        run: CAY_MODE=smoke ./build/cayocagi_test
+
+      - name: Bot test (uctan uca + ekran goruntuleri)
+        run: stdbuf -o0 env CAY_MODE=bot ./build/cayocagi_test
+
+      - name: Ekran goruntuleri yukle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: build/screens/*.png
+          retention-days: 14
+          if-no-files-found: ignore
+
+  build-exe:
+    name: Windows exe (Zig capraz derleme)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Zig kur
+        run: python -m pip install ziglang==0.17.1
+
+      - name: EXE derle
+        run: |
+          mkdir -p dist
+          python -m ziglang c++ -O2 -target x86_64-windows-gnu \
+            src/main.cpp src/platform_win.cpp src/font.cpp src/image.cpp src/json.cpp \
+            src/audio.cpp src/data.cpp src/state.cpp src/sim.cpp src/scene.cpp \
+            src/game.cpp src/fileio.cpp \
+            -Isrc -Ivendor \
+            -lwinmm -lgdi32 -luser32 -lshell32 \
+            -Wl,--subsystem,windows \
+            -o dist/CayOcagi.exe
+
+      - name: PE dogrulama (x86_64 GUI)
+        run: |
+          python - <<'EOF'
+          import struct
+          d = open('dist/CayOcagi.exe', 'rb').read()
+          assert d[:2] == b'MZ', 'MZ imzasi yok'
+          e = struct.unpack_from('<I', d, 0x3C)[0]
+          assert d[e:e+4] == b'PE\0\0', 'PE imzasi yok'
+          machine = struct.unpack_from('<H', d, e + 4)[0]
+          subsystem = struct.unpack_from('<H', d, e + 24 + 68)[0]
+          assert machine == 0x8664, 'machine=' + hex(machine)
+          assert subsystem == 2, 'subsystem=' + str(subsystem)
+          print('PE ok: x86_64 GUI,', len(d), 'bytes')
+          EOF
+
+      - name: Paketle (exe + assets + bilgi dosyasi)
+        run: |
+          python - <<'EOF'
+          import zipfile, os, shutil
+          root = 'CayOcagi_Windows'
+          shutil.rmtree(root, ignore_errors=True)
+          os.makedirs(root)
+          shutil.copy('dist/CayOcagi.exe', root)
+          shutil.copytree('assets', os.path.join(root, 'assets'))
+          shutil.copy('packaging/OYUN_HAKKINDA.txt', root)
+          with zipfile.ZipFile('CayOcagi_Windows.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+              for base, _, files in os.walk(root):
+                  for f in files:
+                      p = os.path.join(base, f)
+                      z.write(p, os.path.relpath(p, '.'))
+          print('zip:', os.path.getsize('CayOcagi_Windows.zip'), 'bytes')
+          EOF
+
+      - name: EXE'yi ayri artifact olarak yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CayOcagi-exe
+          path: dist/CayOcagi.exe
+          retention-days: 30
+
+      - name: Hazir paketi yukle (exe + assets + bilgi)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CayOcagi_Windows
+          path: CayOcagi_Windows.zip
+          retention-days: 30
