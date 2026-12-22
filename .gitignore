@@ -4,3 +4,4 @@ build/
 *.log
 test_saves/
 dist/
+/*.zip
